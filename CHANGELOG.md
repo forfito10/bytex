@@ -4,6 +4,10 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Engine and SDK
+
+- Add the Williams %R indicator (`WilliamsPercentR`, factory key `WILLR`, document node `ind.willr`): where the latest close sits in the high–low range of the last `period` bars, on a −100 to 0 scale, with a flat window reading −50.
+
 ## [1.0.1]
 
 ### Engine and SDK
