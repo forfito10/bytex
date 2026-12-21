@@ -20,7 +20,7 @@ way Wilder defined it, so its first value is on bar 2N-1.
 | MACD | `MovingAverageConvergenceDivergence(fast, slow, signal)` | `Value`, `Signal`, `Histogram` |
 | ROC | `RateOfChange(period)` | `Value` (%) |
 | Stochastics | `Stochastics(k, d)` | `ValueK`, `ValueD` |
-| Williams %R | `WilliamsPercentR(period)` | `Value` −100–0 |
+| Williams %R | `WilliamsPercentR(period)` (factory key `WILLR`) | `Value` −100–0 |
 | OBV | `OnBalanceVolume()` | `Value` |
 | ATR | `AverageTrueRange(period)` | `Value` |
 | Bollinger | `BollingerBands(period, k)` | `Upper`, `Middle`, `Lower`, `Width` |
@@ -41,6 +41,15 @@ With `excludeCurrent` the Donchian bands cover the `period` bars **before**
 the current one. With the current bar in the window its own high is the upper
 band, so "the close crossed above the upper band" can never be true; a
 breakout rule needs the option on. The default leaves the current bar in.
+
+Williams %R places the latest close inside the high–low range of the last
+`period` bars, the current bar included: a close at the highest high reads
+0, at the lowest low −100, and a flat window (highest high equal to lowest
+low) reads −50 rather than dividing by a zero range. While the window is
+still filling, `Value` reflects the partial window; it is a full-period
+reading only once `IsInitialized` is true. Bars that cannot exist
+(`high < low`, or a close outside `[low, high]`) are rejected, so `Value`
+never leaves the −100–0 range.
 
 ### Ichimoku: which cloud
 

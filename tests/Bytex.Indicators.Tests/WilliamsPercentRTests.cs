@@ -1,3 +1,4 @@
+using System.Globalization;
 using Bytex.Indicators.Tests.Support;
 
 namespace Bytex.Indicators.Tests;
@@ -148,6 +149,26 @@ public class WilliamsPercentRTests
 
         willr.Update(Make.Bar(high: 10m, low: 8m, close: 9m));
         Check.Close(-50m, willr.Value); // the rejected bars never entered the window
+    }
+
+    [Fact]
+    public void Rejection_messages_use_invariant_number_formatting()
+    {
+        CultureInfo previous = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo("de-DE"); // decimal comma
+            WilliamsPercentR willr = new(3);
+            ArgumentException ex = Assert.Throws<ArgumentException>(
+                () => willr.Update(high: 8.5m, low: 10.25m, close: 9m));
+            Assert.Contains("8.5", ex.Message);
+            Assert.Contains("10.25", ex.Message);
+            Assert.DoesNotContain("8,5", ex.Message);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previous;
+        }
     }
 
     [Fact]

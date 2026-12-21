@@ -287,12 +287,12 @@ public sealed class WilliamsPercentR : Indicator
     {
         if (high < low)
         {
-            throw new ArgumentException($"High {high} is below low {low}.", nameof(high));
+            throw new ArgumentException(FormattableString.Invariant($"High {high} is below low {low}."), nameof(high));
         }
 
         if (close < low || close > high)
         {
-            throw new ArgumentException($"Close {close} is outside the bar range {low}–{high}.", nameof(close));
+            throw new ArgumentException(FormattableString.Invariant($"Close {close} is outside the bar range {low}–{high}."), nameof(close));
         }
 
         _highs.Add(high);
