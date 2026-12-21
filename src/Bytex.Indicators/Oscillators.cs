@@ -236,7 +236,11 @@ public sealed class Stochastics : Indicator
 /// <summary>
 /// Williams %R: where the latest close sits in the high–low range of the last
 /// <c>period</c> bars, on a −100 to 0 scale. 0 means the close is the highest
-/// high of the window; −100 means it is the lowest low.
+/// high of the window; −100 means it is the lowest low. A flat window
+/// (highest high equals lowest low) reads the −50 midpoint. Before the window
+/// fills, <see cref="Value"/> is computed over the bars seen so far and only
+/// becomes a full-period reading once <see cref="Indicator.IsInitialized"/>
+/// is true.
 /// </summary>
 public sealed class WilliamsPercentR : Indicator
 {
@@ -257,15 +261,40 @@ public sealed class WilliamsPercentR : Indicator
         _lows = new RollingWindow(period);
     }
 
-    /// <summary>Value in the range −100–0.</summary>
+    /// <summary>
+    /// The %R reading, always in the range −100–0 for valid bar inputs. While
+    /// the window is still filling it reflects the partial window; treat it as
+    /// a full-period reading only when <see cref="Indicator.IsInitialized"/>.
+    /// </summary>
     public decimal Value { get; private set; }
 
     public override void Update(Bar bar) => Update(bar.High.Value, bar.Low.Value, bar.Close.Value);
 
+    /// <summary>
+    /// Feeds a single value as a degenerate bar (high = low = close), the same
+    /// convention as <see cref="Stochastics.UpdateRaw"/>. A rising raw series
+    /// therefore reads 0 (each value is the window's highest high) and a
+    /// falling one reads −100.
+    /// </summary>
     public override void UpdateRaw(decimal value) => Update(value, value, value);
 
+    /// <summary>
+    /// Adds one bar. Inputs must describe a real bar: <paramref name="low"/>
+    /// ≤ <paramref name="close"/> ≤ <paramref name="high"/>; anything else is
+    /// rejected so <see cref="Value"/> can never leave the −100–0 range.
+    /// </summary>
     public void Update(decimal high, decimal low, decimal close)
     {
+        if (high < low)
+        {
+            throw new ArgumentException($"High {high} is below low {low}.", nameof(high));
+        }
+
+        if (close < low || close > high)
+        {
+            throw new ArgumentException($"Close {close} is outside the bar range {low}–{high}.", nameof(close));
+        }
+
         _highs.Add(high);
         _lows.Add(low);
         HasInputs = true;
